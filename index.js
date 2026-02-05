@@ -3,21 +3,26 @@ import express from "express";
 import dotEnv from "dotenv";
 import session from "express-session";
 import mongoStore from "connect-mongo";
+import cors from "cors";    // will bypass and connect to other database/server
+import helmet from "helmet"; // this will remove the "Powered by under console and network in chrome browser when inspecting"
+
+
 
 dotEnv.config();
 
 // File Import
 import UserRoute from "./routes/userRoute.js";
 import connectDB from "./configs/db.js";
+import limiterConfig from "./configs/limiter.js";
 
 const port = process.env.PORT
 const app = express();
 
 // Middleware
+app.use(limiterConfig);
+app.use(helmet());
+app.use(cors());
 app.use(express.json());
-
-// Routes
-
 app.use(
     session({
         secret: process.env.SESSION_SECRET,
@@ -33,6 +38,8 @@ app.use(
     }),
 );
 
+
+// Routes
 app.use("/api/auth", UserRoute);
 // Database Connection
 connectDB();
